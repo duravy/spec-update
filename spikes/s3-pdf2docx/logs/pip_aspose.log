@@ -1,0 +1,13 @@
+Collecting aspose-pdf
+  Downloading aspose_pdf-26.11.0-py3-none-win_amd64.whl.metadata (14 kB)
+Downloading aspose_pdf-26.11.0-py3-none-win_amd64.whl (136.5 MB)
+   ---------------------------------------- 136.5/136.5 MB 6.5 MB/s eta 0:00:00
+Installing collected packages: aspose-pdf
+Successfully installed aspose-pdf-26.11.0
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+
+real	0m30.306s
+user	0m0.000s
+sys	0m0.000s

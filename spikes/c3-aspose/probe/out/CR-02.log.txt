@@ -1,0 +1,12 @@
+resolve cr02-1: Exact after
+resolve cr02-2: Exact row
+resolve cr02-3: Exact row
+renumbering: {'4.3': '4.4', '4.4': '4.5'}
+derived xref-1: 'e-day processing. See Section '[4.4->4.5]'.' @ Glossary
+verify revision_authors: ['Spec Engine']
+verify I2_reject_all_equals_base: True
+verify I2_diff: []
+verify I3_untouched_paragraphs_changed: []
+verify I7_new_dangling_refs: []
+finalize: OK
+wall 1.4s

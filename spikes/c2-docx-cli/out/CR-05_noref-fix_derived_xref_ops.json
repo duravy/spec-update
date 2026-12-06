@@ -1,0 +1,35 @@
+{
+ "request_id": "CR-05-xref",
+ "derived_from": "CR-05",
+ "base": "tracked candidate",
+ "notes": "Derived by impact.derive_xref_ops; needs SME approval (D7). Auto-approved in this spike.",
+ "renumbering": {
+  "5.2": null,
+  "5.3": "5.2"
+ },
+ "ops": [
+  {
+   "op_id": "cr-05-x1",
+   "selector": {
+    "heading_path": [
+     "Glossary"
+    ],
+    "kind": "CELL",
+    "quote": "5.3",
+    "prefix": "after settlement. See Section ",
+    "suffix": ".",
+    "table": {
+     "caption": "Defined terms",
+     "row_key": "Recall",
+     "col_header": "Definition",
+     "nested": null
+    }
+   },
+   "operation": {
+    "type": "ReplaceText",
+    "new_text": "5.2"
+   },
+   "source_span": "derived: heading 5.3 is now 5.2"
+  }
+ ]
+}

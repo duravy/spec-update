@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Third-party clones and downloads (re-fetch; see spikes/*/NOTES.md)
+spikes/c2-docx-cli/docx-cli/
+spikes/s3-pdf2docx/vendor/
+spikes/s3-pdf2docx/lo_profile/
+
+# Regenerable render PNGs
+**/render/
+
+# Non-spec sample PDFs (data2.pdf holds personal account details)
+samples/data.pdf
+samples/data2.pdf
+
+# Office lock files
+~$*

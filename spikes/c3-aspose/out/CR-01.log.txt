@@ -1,0 +1,9 @@
+resolve cr01-1: Exact span
+renumbering: {}
+verify revision_authors: ['Spec Engine']
+verify I2_reject_all_equals_base: True
+verify I2_diff: []
+verify I3_untouched_paragraphs_changed: []
+verify I7_new_dangling_refs: []
+BLOCKED: finalize: REF field renders 'Error! Reference source not found.'
+wall 3.6s

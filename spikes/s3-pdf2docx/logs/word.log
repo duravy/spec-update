@@ -1,0 +1,19 @@
+my Word pid: 12476
+Word reflow done in 6.8s
+clicked Open in window 'Word'
+clicked Open in window 'Word'
+clicked Open in window 'Word'
+clicked Open in window 'Word'
+clicked Open in window 'Word'
+clicked Open in window 'Word'
+clicked Open in window 'Word'
+clicked OK in window 'Word'
+clicked Open in window 'Word'
+clicked Open in window 'Word'
+Exception calling "FindAll" with "2" argument(s): "Could not open the process token"
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ElementNotAvailableException
+    + PSComputerName        : localhost
+ 
+clicked Open in window 'input.pdf  -  Read-Only - Word'
+clicked Open in window 'input.pdf  -  Read-Only - Word'

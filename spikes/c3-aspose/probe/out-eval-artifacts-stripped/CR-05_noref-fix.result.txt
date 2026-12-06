@@ -1,0 +1,15 @@
+CR-05 run without op cr05-3 (base: CR-05_base.docx)
+result: BLOCKED: verify failed: {'revision_authors': ['Spec Engine'], 'I2_reject_all_equals_base': True, 'I2_diff': [], 'I3_untouched_paragraphs_changed': [], 'I7_new_dangling_refs': ['REF _Ref_s5_2 \\w \\h']}
+
+log:
+resolve cr05-1: Exact nodes
+resolve cr05-2: Exact row
+renumbering: {'5.2': None, '5.3': '5.2'}
+derived xref-1: 'after settlement. See Section '[5.3->5.2]'.' @ Glossary
+verify revision_authors: ['Spec Engine']
+verify I2_reject_all_equals_base: True
+verify I2_diff: []
+verify I3_untouched_paragraphs_changed: []
+verify I7_new_dangling_refs: ['REF _Ref_s5_2 \\w \\h']
+BLOCKED: verify failed: {'revision_authors': ['Spec Engine'], 'I2_reject_all_equals_base': True, 'I2_diff': [], 'I3_untouched_paragraphs_changed': [], 'I7_new_dangling_refs': ['REF _Ref_s5_2 \\w \\h']}
+wall 0.3s

@@ -1,0 +1,17 @@
+CR-05_noref-fix
+resolve: all ops Exact
+  cr05-1: Exact -> HEADING 1BC6BB98 section=3 elements
+  cr05-2: Exact -> ROW Cheque image retrieval fee
+impact: 1 derived literal-xref op(s)
+  CR-05-xref-1: '5.3' -> '5.2' (prefix 'after settlement. See Section ')
+  derived ops auto-approved for the spike (production: SME approves)
+verify:
+  I1 other parts changed: none
+  I1 paragraphs/rows (by paraId): 9 touched, 0 untouched-but-changed
+  I2 reject-all == base (normalised XML): True
+  I3 unexpected changes: none
+  I7 dangling refs (accepted view): ["I7: REF _Ref_s5_2 in 2BFAAF47 ('Returned wires and ACH entries are credited back to the orig') points at a deleted bookmark"]
+  impacted field xrefs: none
+verify: BLOCKED
+  I7: REF _Ref_s5_2 in 2BFAAF47 ('Returned wires and ACH entries are credited back to the orig') points at a deleted bookmark
+status: BLOCKED  (0.28s)

@@ -1,0 +1,22 @@
+CR-05
+resolve: all ops Exact
+  cr05-1: Exact -> HEADING 1BC6BB98 section=3 elements
+  cr05-2: Exact -> ROW Cheque image retrieval fee
+  cr05-3: Exact -> PARAGRAPH 2BFAAF47 span=(111, 161) ' Returned cheques are handled as described in 5.2.'
+impact: 1 derived literal-xref op(s)
+  CR-05-xref-1: '5.3' -> '5.2' (prefix 'after settlement. See Section ')
+  derived ops auto-approved for the spike (production: SME approves)
+verify:
+  I1 other parts changed: none
+  I1 paragraphs/rows (by paraId): 10 touched, 0 untouched-but-changed
+  I2 reject-all == base (normalised XML): True
+  I3 unexpected changes: none
+  I7 dangling refs (accepted view): none
+  impacted field xrefs: none
+finalize:
+  TOC 5.3 -> 5.2 (Returns and Recalls)
+  TOC - Cheque Imaging
+pdf:
+  round 1: 2 TOC page number(s) changed ['PAGEREF _Toc247408550 -> 6', 'PAGEREF _Toc247408551 -> 6']
+  round 2: 0 TOC page number(s) changed
+status: OK  (4.89s)

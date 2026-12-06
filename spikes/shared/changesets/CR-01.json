@@ -1,0 +1,34 @@
+{
+  "request_id": "CR-01",
+  "base": "HPB-OPS-SPEC-014_v3.2",
+  "notes": "",
+  "ops": [
+    {
+      "op_id": "cr01-1",
+      "source_span": "daily wire limit for our Business customers (Tier 2). It goes from 50k to 75k USD",
+      "selector": {
+        "heading_path": [
+          "Payment Channels and Limits",
+          "Transaction Limits"
+        ],
+        "kind": "CELL",
+        "quote": "USD 50,000",
+        "prefix": "",
+        "suffix": "",
+        "table": {
+          "caption": "Transaction limits by customer tier",
+          "row_key": "Tier 2 (Business)",
+          "col_header": "Limits (USD)",
+          "nested": {
+            "row_key": "Wire transfer",
+            "col_header": "Daily limit"
+          }
+        }
+      },
+      "operation": {
+        "type": "ReplaceText",
+        "new_text": "USD 75,000"
+      }
+    }
+  ]
+}

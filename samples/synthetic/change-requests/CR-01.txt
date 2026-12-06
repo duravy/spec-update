@@ -1,0 +1,6 @@
+Change Request: CR-01
+Document: HPB-OPS-SPEC-014 v3.2
+Requested by: Treasury (approval ref TRY-2026-118)
+
+Treasury has approved an increase to the daily wire limit for our Business customers (Tier 2).
+It goes from 50k to 75k USD. The per-transaction limit stays as it is. No other limits change.

@@ -1,0 +1,100 @@
+{
+  "request_id": "CR-02",
+  "base": "HPB-OPS-SPEC-014_v3.2",
+  "notes": "Literal xrefs ('see Section 4.3' etc.) are NOT in this set: the engine must derive them (impact.derive_xref_ops). REF fields and TOC must be refreshed by finalize.",
+  "ops": [
+    {
+      "op_id": "cr02-1",
+      "source_span": "add a new subsection called \"Real-Time Payments\" directly after the Transaction Limits subsection",
+      "selector": {
+        "heading_path": [
+          "Payment Channels and Limits",
+          "Transaction Limits"
+        ],
+        "kind": "HEADING",
+        "quote": "",
+        "prefix": "",
+        "suffix": "",
+        "table": null
+      },
+      "operation": {
+        "type": "InsertNode",
+        "position": "after_section",
+        "content": [
+          {
+            "kind": "HEADING",
+            "level": 2,
+            "text": "Real-Time Payments"
+          },
+          {
+            "kind": "PARAGRAPH",
+            "text": "Real-Time Payments (RTP) are credit transfers that settle within seconds, 24 hours a day, 7 days a week, through the RTP network. RTP payments are irrevocable once settled."
+          },
+          {
+            "kind": "PARAGRAPH",
+            "text": "REQ-LIM-003: RTP payments MUST NOT exceed USD 10,000 per transaction for Tier 1 and Tier 2 customers. RTP is not available to Tier 3 customers."
+          }
+        ]
+      }
+    },
+    {
+      "op_id": "cr02-2",
+      "source_span": "Also add RTP to the channel overview table: available 24x7, settles instantly, owned by Payments Operations.",
+      "selector": {
+        "heading_path": [
+          "Payment Channels and Limits",
+          "Channel Overview"
+        ],
+        "kind": "ROW",
+        "quote": "",
+        "prefix": "",
+        "suffix": "",
+        "table": {
+          "caption": "Supported payment channels",
+          "row_key": "Cheque",
+          "col_header": null,
+          "nested": null
+        }
+      },
+      "operation": {
+        "type": "InsertRow",
+        "position": "after",
+        "cells": [
+          "Real-Time Payments",
+          "24x7",
+          "Instant",
+          "Payments Operations"
+        ]
+      }
+    },
+    {
+      "op_id": "cr02-3",
+      "source_span": "Add an entry to the revision history: version 3.3, dated 2026-12-01, Payments Operations, \"Added Real-Time Payments\".",
+      "selector": {
+        "heading_path": [
+          "Revision History"
+        ],
+        "kind": "ROW",
+        "quote": "",
+        "prefix": "",
+        "suffix": "",
+        "table": {
+          "caption": "Revision history",
+          "row_key": "3.2",
+          "col_header": null,
+          "nested": null
+        }
+      },
+      "operation": {
+        "type": "InsertRow",
+        "position": "after",
+        "cells": [
+          "3.3",
+          "2026-12-01",
+          "Payments Operations",
+          "Added Real-Time Payments"
+        ]
+      }
+    }
+  ]
+}

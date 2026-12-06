@@ -1,0 +1,378 @@
+{
+ "CR-01": {
+  "request": "CR-01",
+  "run": "CR-01",
+  "resolved": [
+   {
+    "op": "cr01-1",
+    "verb": "replace",
+    "at": "t3:r2c1:t0:r1c1:p0:0-10",
+    "new": "USD 75,000",
+    "old": "USD 50,000",
+    "para": "t3:r2c1:t0:r1c1:p0"
+   }
+  ],
+  "apply": [
+   "cr01-1: replace t3:r2c1:t0:r1c1:p0:0-10"
+  ],
+  "impact": {
+   "renumbering": {},
+   "derived_ops": 0,
+   "notes": []
+  },
+  "verify": {
+   "I2_reject_all_equals_base": {
+    "pass": true,
+    "diff": []
+   },
+   "I3_locality": {
+    "pass": true,
+    "violations": []
+   },
+   "I7_dangling_field_xrefs": {
+    "pass": true,
+    "problems": []
+   },
+   "pass": true
+  },
+  "finalize": {
+   "fields": [],
+   "toc": [
+    "TOC rebuilt: 32 -> 32 entries"
+   ],
+   "pdf": "LibreOffice; TOC page numbers from pass-1 render (32 headings located)"
+  },
+  "status": "OK",
+  "seconds": 11.7
+ },
+ "CR-02": {
+  "request": "CR-02",
+  "run": "CR-02",
+  "resolved": [
+   {
+    "op": "cr02-1",
+    "verb": "insert",
+    "side": "after",
+    "anchor": "p78"
+   },
+   {
+    "op": "cr02-2",
+    "verb": "insert-row",
+    "table": "t2",
+    "position": 5,
+    "cells": [
+     "Real-Time Payments",
+     "24x7",
+     "Instant",
+     "Payments Operations"
+    ]
+   },
+   {
+    "op": "cr02-3",
+    "verb": "insert-row",
+    "table": "t9",
+    "position": 4,
+    "cells": [
+     "3.3",
+     "2026-12-01",
+     "Payments Operations",
+     "Added Real-Time Payments"
+    ]
+   }
+  ],
+  "apply": [
+   "cr02-3: insert-row t9",
+   "cr02-1: insert p78",
+   "cr02-2: insert-row t2",
+   "cr-02-x2: replace t7:r2c1:p0:71-74",
+   "cr-02-x1: replace p104:153-156"
+  ],
+  "impact": {
+   "renumbering": {
+    "4.3": "4.4",
+    "4.4": "4.5"
+   },
+   "derived_ops": 2,
+   "notes": []
+  },
+  "verify": {
+   "I2_reject_all_equals_base": {
+    "pass": true,
+    "diff": []
+   },
+   "I3_locality": {
+    "pass": true,
+    "violations": []
+   },
+   "I7_dangling_field_xrefs": {
+    "pass": true,
+    "problems": []
+   },
+   "pass": true
+  },
+  "finalize": {
+   "fields": [
+    "REF _Ref_s4_3 -> 4.4",
+    "REF _Ref_s4_4 -> 4.5"
+   ],
+   "toc": [
+    "TOC: new bookmark _Toc629121738 for 'Real-Time Payments'",
+    "TOC rebuilt: 32 -> 33 entries"
+   ],
+   "pdf": "LibreOffice; TOC page numbers from pass-1 render (33 headings located)"
+  },
+  "status": "OK",
+  "seconds": 12.1
+ },
+ "CR-03": {
+  "request": "CR-03",
+  "run": "CR-03",
+  "resolved": [
+   {
+    "op": "cr03-1",
+    "verb": "insert-row",
+    "table": "t6",
+    "position": 2,
+    "cells": [
+     "Instant payment fee",
+     "USD 0.50",
+     "Per transaction"
+    ]
+   },
+   {
+    "op": "cr03-2",
+    "verb": "insert-row",
+    "table": "t7",
+    "position": 4,
+    "cells": [
+     "Instant Payment",
+     "A credit transfer settled within seconds, available 24x7."
+    ]
+   }
+  ],
+  "apply": [
+   "cr03-2: insert-row t7",
+   "cr03-1: insert-row t6"
+  ],
+  "impact": {
+   "renumbering": {},
+   "derived_ops": 0,
+   "notes": []
+  },
+  "verify": {
+   "I2_reject_all_equals_base": {
+    "pass": true,
+    "diff": []
+   },
+   "I3_locality": {
+    "pass": true,
+    "violations": []
+   },
+   "I7_dangling_field_xrefs": {
+    "pass": true,
+    "problems": []
+   },
+   "pass": true
+  },
+  "finalize": {
+   "fields": [],
+   "toc": [
+    "TOC rebuilt: 32 -> 32 entries"
+   ],
+   "pdf": "LibreOffice; TOC page numbers from pass-1 render (32 headings located)"
+  },
+  "status": "OK",
+  "seconds": 10.5
+ },
+ "CR-04": {
+  "request": "CR-04",
+  "run": "CR-04",
+  "resolved": [
+   {
+    "op": "cr04-1",
+    "verb": "replace",
+    "at": "p67:163-165",
+    "new": "6",
+    "old": "12",
+    "para": "p67"
+   },
+   {
+    "op": "cr04-2",
+    "verb": "replace",
+    "at": "t1:r1c1:p0:6-8",
+    "new": "6",
+    "old": "12",
+    "para": "t1:r1c1:p0"
+   },
+   {
+    "op": "cr04-3",
+    "verb": "replace",
+    "at": "t8:r1c1:t0:r1c1:p0:29-31",
+    "new": "6",
+    "old": "12",
+    "para": "t8:r1c1:t0:r1c1:p0"
+   }
+  ],
+  "apply": [
+   "cr04-3: replace t8:r1c1:t0:r1c1:p0:29-31",
+   "cr04-2: replace t1:r1c1:p0:6-8",
+   "cr04-1: replace p67:163-165"
+  ],
+  "impact": {
+   "renumbering": {},
+   "derived_ops": 0,
+   "notes": []
+  },
+  "verify": {
+   "I2_reject_all_equals_base": {
+    "pass": true,
+    "diff": []
+   },
+   "I3_locality": {
+    "pass": true,
+    "violations": []
+   },
+   "I7_dangling_field_xrefs": {
+    "pass": true,
+    "problems": []
+   },
+   "pass": true
+  },
+  "finalize": {
+   "fields": [],
+   "toc": [
+    "TOC rebuilt: 32 -> 32 entries"
+   ],
+   "pdf": "LibreOffice; TOC page numbers from pass-1 render (32 headings located)"
+  },
+  "status": "OK",
+  "seconds": 10.5
+ },
+ "CR-05": {
+  "request": "CR-05",
+  "run": "CR-05",
+  "resolved": [
+   {
+    "op": "cr05-1",
+    "verb": "delete-section",
+    "blocks": [
+     "p88",
+     "p89",
+     "p90"
+    ],
+    "heading": "Cheque Imaging"
+   },
+   {
+    "op": "cr05-2",
+    "verb": "delete-row",
+    "table": "t6",
+    "row": 5
+   },
+   {
+    "op": "cr05-3",
+    "verb": "replace",
+    "at": "p92:111-161",
+    "new": "",
+    "old": " Returned cheques are handled as described in 5.2.",
+    "para": "p92"
+   }
+  ],
+  "apply": [
+   "cr05-2: delete-row t6",
+   "cr05-3: replace p92:111-161",
+   "cr05-1: delete-section ['p88', 'p89', 'p90']",
+   "glue: instrText inside w:del renamed to w:delInstrText (docx-cli output is otherwise rejected by Word)",
+   "cr-05-x1: replace t7:r4c1:p0:54-57"
+  ],
+  "impact": {
+   "renumbering": {
+    "5.2": null,
+    "5.3": "5.2"
+   },
+   "derived_ops": 1,
+   "notes": []
+  },
+  "verify": {
+   "I2_reject_all_equals_base": {
+    "pass": true,
+    "diff": []
+   },
+   "I3_locality": {
+    "pass": true,
+    "violations": []
+   },
+   "I7_dangling_field_xrefs": {
+    "pass": true,
+    "problems": []
+   },
+   "pass": true
+  },
+  "finalize": {
+   "fields": [],
+   "toc": [
+    "TOC rebuilt: 32 -> 31 entries"
+   ],
+   "pdf": "LibreOffice; TOC page numbers from pass-1 render (31 headings located)"
+  },
+  "status": "OK",
+  "seconds": 10.7
+ },
+ "CR-05_noref-fix": {
+  "request": "CR-05",
+  "run": "CR-05_noref-fix",
+  "resolved": [
+   {
+    "op": "cr05-1",
+    "verb": "delete-section",
+    "blocks": [
+     "p88",
+     "p89",
+     "p90"
+    ],
+    "heading": "Cheque Imaging"
+   },
+   {
+    "op": "cr05-2",
+    "verb": "delete-row",
+    "table": "t6",
+    "row": 5
+   }
+  ],
+  "apply": [
+   "cr05-2: delete-row t6",
+   "cr05-1: delete-section ['p88', 'p89', 'p90']",
+   "cr-05-x1: replace t7:r4c1:p0:54-57"
+  ],
+  "impact": {
+   "renumbering": {
+    "5.2": null,
+    "5.3": "5.2"
+   },
+   "derived_ops": 1,
+   "notes": []
+  },
+  "verify": {
+   "I2_reject_all_equals_base": {
+    "pass": true,
+    "diff": []
+   },
+   "I3_locality": {
+    "pass": true,
+    "violations": []
+   },
+   "I7_dangling_field_xrefs": {
+    "pass": false,
+    "problems": [
+     "REF _Ref_s5_2: bookmarked content is deleted (was in a deleted section)"
+    ]
+   },
+   "pass": false
+  },
+  "status": "BLOCKED at finalize: invariant 7: REF _Ref_s5_2: bookmarked content is deleted (was in a deleted section)",
+  "seconds": 3.8
+ },
+ "_docx_cli": {
+  "calls": 48,
+  "seconds": 15.397526899701916
+ }
+}

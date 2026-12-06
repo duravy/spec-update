@@ -1,0 +1,15 @@
+Change Request: CR-02
+Document: HPB-OPS-SPEC-014 v3.2
+Requested by: Payments Operations
+
+We are launching Real-Time Payments (RTP). Please add a new subsection called "Real-Time Payments"
+directly after the Transaction Limits subsection, with this text:
+
+  Real-Time Payments (RTP) are credit transfers that settle within seconds, 24 hours a day, 7 days a
+  week, through the RTP network. RTP payments are irrevocable once settled.
+
+  REQ-LIM-003: RTP payments MUST NOT exceed USD 10,000 per transaction for Tier 1 and Tier 2 customers.
+  RTP is not available to Tier 3 customers.
+
+Also add RTP to the channel overview table: available 24x7, settles instantly, owned by Payments Operations.
+Add an entry to the revision history: version 3.3, dated 2026-12-01, Payments Operations, "Added Real-Time Payments".

@@ -1,0 +1,76 @@
+{
+  "request_id": "CR-04",
+  "base": "HPB-OPS-SPEC-014_v3.2",
+  "notes": "",
+  "ops": [
+    {
+      "op_id": "cr04-1",
+      "source_span": "high-risk customers must now have their KYC refreshed every 6 months",
+      "selector": {
+        "heading_path": [
+          "Customer Due Diligence",
+          "Periodic Review"
+        ],
+        "kind": "PARAGRAPH",
+        "quote": "12",
+        "prefix": "High-risk customers MUST be reviewed every ",
+        "suffix": " months, Medium-risk",
+        "table": null
+      },
+      "operation": {
+        "type": "ReplaceText",
+        "new_text": "6"
+      }
+    },
+    {
+      "op_id": "cr04-2",
+      "source_span": "update this everywhere it is stated",
+      "selector": {
+        "heading_path": [
+          "Customer Due Diligence",
+          "Periodic Review"
+        ],
+        "kind": "CELL",
+        "quote": "12",
+        "prefix": "Every ",
+        "suffix": " months",
+        "table": {
+          "caption": "Periodic review frequency by risk rating",
+          "row_key": "High",
+          "col_header": "Review frequency",
+          "nested": null
+        }
+      },
+      "operation": {
+        "type": "ReplaceText",
+        "new_text": "6"
+      }
+    },
+    {
+      "op_id": "cr04-3",
+      "source_span": "update this everywhere it is stated",
+      "selector": {
+        "heading_path": [
+          "Periodic Review Checklist"
+        ],
+        "kind": "CELL",
+        "quote": "12",
+        "prefix": "(every ",
+        "suffix": " months)",
+        "table": {
+          "caption": "Review checklist",
+          "row_key": "High",
+          "col_header": "Checklist",
+          "nested": {
+            "row_key": "1",
+            "col_header": "Check"
+          }
+        }
+      },
+      "operation": {
+        "type": "ReplaceText",
+        "new_text": "6"
+      }
+    }
+  ]
+}

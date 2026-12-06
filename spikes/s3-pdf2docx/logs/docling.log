@@ -1,0 +1,25 @@
+2026-12-06 10:57:59,461	INFO	docling.document_converter: Going to convert document batch...
+2026-12-06 10:57:59,462	INFO	docling.document_converter: Initializing pipeline for StandardPdfPipeline with options hash ebbce6545fe7d017244e01d0cc7304e9
+2026-12-06 10:58:00,521	INFO	docling.models.utils.hf_model_download: Fetching model docling-project/docling-layout-heron (revision: main)...
+C:\Users\Ravi\AppData\Roaming\Python\Python313\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\Ravi\.cache\huggingface\hub. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-06 10:58:01,280	WARNING	huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+C:\Users\Ravi\AppData\Roaming\Python\Python313\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\Ravi\.cache\huggingface\hub\models--docling-project--docling-layout-heron. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+2026-12-06 10:58:23,841	INFO	docling.models.utils.hf_model_download: Downloaded model docling-project/docling-layout-heron to C:\Users\Ravi\.cache\huggingface\hub\models--docling-project--docling-layout-heron\snapshots\8f39ad3c0b4c58e9c2d2c84a38465abf757272d8 in 23.32 sec.
+Loading weights:   0%|          | 0/770 [00:00<?, ?it/s]Loading weights:  23%|##2       | 177/770 [00:00<00:00, 1371.56it/s]Loading weights:  41%|####      | 315/770 [00:00<00:00, 1205.41it/s]Loading weights:  57%|#####6    | 436/770 [00:00<00:00, 1011.96it/s]Loading weights: 100%|##########| 770/770 [00:00<00:00, 1697.80it/s]
+2026-12-06 10:58:24,900	INFO	docling.models.utils.hf_model_download: Fetching model docling-project/docling-models (revision: v2.3.0)...
+C:\Users\Ravi\AppData\Roaming\Python\Python313\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\Ravi\.cache\huggingface\hub\models--docling-project--docling-models. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+2026-12-06 10:59:14,480	INFO	docling.models.utils.hf_model_download: Downloaded model docling-project/docling-models to C:\Users\Ravi\.cache\huggingface\hub\models--docling-project--docling-models\snapshots\fc0f2d45e2218ea24bce5045f58a389aed16dc23 in 49.58 sec.
+2026-12-06 10:59:15,246	INFO	docling.pipeline.base_pipeline: Processing document HPB-OPS-SPEC-014_v3.2.pdf
+2026-12-06 11:00:10,268	INFO	docling.document_converter: Finished converting document HPB-OPS-SPEC-014_v3.2.pdf in 130.98 sec.
+
+real	2m23.110s
+user	0m0.015s
+sys	0m0.045s
+exit=0

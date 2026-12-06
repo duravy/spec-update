@@ -1,0 +1,67 @@
+{
+  "request_id": "CR-05",
+  "base": "HPB-OPS-SPEC-014_v3.2",
+  "notes": "cr05-3's quote spans a REF field (the '5.2' is the cached result of REF _Ref_s5_2). Deleting it must delete the whole field. Run CR-05 also WITHOUT cr05-3: verify/finalize must BLOCK on the dangling REF (invariant 7). The literal 'See Section 5.3' in the Glossary must be fixed by derived ops.",
+  "ops": [
+    {
+      "op_id": "cr05-1",
+      "source_span": "Remove the Cheque Imaging section",
+      "selector": {
+        "heading_path": [
+          "Payment Processing",
+          "Cheque Imaging"
+        ],
+        "kind": "HEADING",
+        "quote": "",
+        "prefix": "",
+        "suffix": "",
+        "table": null
+      },
+      "operation": {
+        "type": "DeleteNode",
+        "scope": "section"
+      }
+    },
+    {
+      "op_id": "cr05-2",
+      "source_span": "and the cheque image retrieval fee",
+      "selector": {
+        "heading_path": [
+          "Fees"
+        ],
+        "kind": "ROW",
+        "quote": "",
+        "prefix": "",
+        "suffix": "",
+        "table": {
+          "caption": "Fee schedule",
+          "row_key": "Cheque image retrieval fee",
+          "col_header": null,
+          "nested": null
+        }
+      },
+      "operation": {
+        "type": "DeleteRow"
+      }
+    },
+    {
+      "op_id": "cr05-3",
+      "source_span": "Fix anything that refers to the removed section.",
+      "selector": {
+        "heading_path": [
+          "Payment Processing",
+          "Returns and Recalls"
+        ],
+        "kind": "PARAGRAPH",
+        "quote": " Returned cheques are handled as described in 5.2.",
+        "prefix": "within one business day of receipt.",
+        "suffix": "",
+        "table": null
+      },
+      "operation": {
+        "type": "ReplaceText",
+        "new_text": ""
+      }
+    }
+  ]
+}

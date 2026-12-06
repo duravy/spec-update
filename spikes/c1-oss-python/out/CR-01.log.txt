@@ -1,0 +1,15 @@
+CR-01
+resolve: all ops Exact
+  cr01-1: Exact -> CELL 608D3D80 span=(0, 10) 'USD 50,000'
+impact: 0 derived literal-xref op(s)
+verify:
+  I1 other parts changed: none
+  I1 paragraphs/rows (by paraId): 3 touched, 0 untouched-but-changed
+  I2 reject-all == base (normalised XML): True
+  I3 unexpected changes: none
+  I7 dangling refs (accepted view): none
+  impacted field xrefs: none
+finalize:
+pdf:
+  round 1: 0 TOC page number(s) changed
+status: OK  (8.85s)

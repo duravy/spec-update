@@ -1,0 +1,8 @@
+Change Request: CR-03
+Document: HPB-OPS-SPEC-014 v3.2
+Requested by: Product / Treasury
+
+Introduce an instant payment fee of 50 cents per transaction. In the fee schedule it should sit right
+after the domestic wire fee.
+Please also define "Instant Payment" in the glossary: "A credit transfer settled within seconds,
+available 24x7." Keep the glossary in alphabetical order.

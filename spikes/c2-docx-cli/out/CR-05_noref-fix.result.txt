@@ -1,0 +1,66 @@
+CR-05 run WITHOUT op cr05-3 (the REF to the deleted section is left in place)
+
+engine status: BLOCKED at finalize: invariant 7: REF _Ref_s5_2: bookmarked content is deleted (was in a deleted section)
+
+verify I7: {
+ "pass": false,
+ "problems": [
+  "REF _Ref_s5_2: bookmarked content is deleted (was in a deleted section)"
+ ]
+}
+
+full report:
+{
+ "request": "CR-05",
+ "run": "CR-05_noref-fix",
+ "resolved": [
+  {
+   "op": "cr05-1",
+   "verb": "delete-section",
+   "blocks": [
+    "p88",
+    "p89",
+    "p90"
+   ],
+   "heading": "Cheque Imaging"
+  },
+  {
+   "op": "cr05-2",
+   "verb": "delete-row",
+   "table": "t6",
+   "row": 5
+  }
+ ],
+ "apply": [
+  "cr05-2: delete-row t6",
+  "cr05-1: delete-section ['p88', 'p89', 'p90']",
+  "cr-05-x1: replace t7:r4c1:p0:54-57"
+ ],
+ "impact": {
+  "renumbering": {
+   "5.2": null,
+   "5.3": "5.2"
+  },
+  "derived_ops": 1,
+  "notes": []
+ },
+ "verify": {
+  "I2_reject_all_equals_base": {
+   "pass": true,
+   "diff": []
+  },
+  "I3_locality": {
+   "pass": true,
+   "violations": []
+  },
+  "I7_dangling_field_xrefs": {
+   "pass": false,
+   "problems": [
+    "REF _Ref_s5_2: bookmarked content is deleted (was in a deleted section)"
+   ]
+  },
+  "pass": false
+ },
+ "status": "BLOCKED at finalize: invariant 7: REF _Ref_s5_2: bookmarked content is deleted (was in a deleted section)",
+ "seconds": 3.8
+}

@@ -1,0 +1,11 @@
+resolve cr04-1: Exact span
+resolve cr04-2: Exact span
+resolve cr04-3: Exact span
+renumbering: {}
+verify revision_authors: ['Spec Engine']
+verify I2_reject_all_equals_base: True
+verify I2_diff: []
+verify I3_untouched_paragraphs_changed: []
+verify I7_new_dangling_refs: []
+finalize: OK
+wall 1.1s

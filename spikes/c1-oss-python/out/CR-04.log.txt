@@ -1,0 +1,17 @@
+CR-04
+resolve: all ops Exact
+  cr04-1: Exact -> PARAGRAPH 66AED0B6 span=(163, 165) '12'
+  cr04-2: Exact -> CELL 0301BE0E span=(6, 8) '12'
+  cr04-3: Exact -> CELL 01684A03 span=(29, 31) '12'
+impact: 0 derived literal-xref op(s)
+verify:
+  I1 other parts changed: none
+  I1 paragraphs/rows (by paraId): 6 touched, 0 untouched-but-changed
+  I2 reject-all == base (normalised XML): True
+  I3 unexpected changes: none
+  I7 dangling refs (accepted view): none
+  impacted field xrefs: none
+finalize:
+pdf:
+  round 1: 0 TOC page number(s) changed
+status: OK  (2.86s)

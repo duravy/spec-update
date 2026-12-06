@@ -1,0 +1,12 @@
+resolve cr05-1: Exact nodes
+resolve cr05-2: Exact row
+resolve cr05-3: Exact span
+renumbering: {'5.2': None, '5.3': '5.2'}
+derived xref-1: 'after settlement. See Section '[5.3->5.2]'.' @ Glossary
+verify revision_authors: ['Spec Engine']
+verify I2_reject_all_equals_base: True
+verify I2_diff: []
+verify I3_untouched_paragraphs_changed: []
+verify I7_new_dangling_refs: []
+finalize: OK
+wall 0.8s

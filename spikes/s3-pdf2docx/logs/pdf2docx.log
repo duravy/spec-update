@@ -1,0 +1,27 @@
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+[INFO] Start to convert D:/Projects/GenAI/2026/spec-update/samples/synthetic/base/HPB-OPS-SPEC-014_v3.2.pdf
+[INFO] [1;36m[1/4] Opening document...[0m
+[INFO] [1;36m[2/4] Analyzing document...[0m
+[INFO] [1;36m[3/4] Parsing pages...[0m
+[INFO] (1/10) Page 1
+[INFO] (2/10) Page 2
+[INFO] (3/10) Page 3
+[INFO] (4/10) Page 4
+[INFO] (5/10) Page 5
+[INFO] (6/10) Page 6
+[INFO] (7/10) Page 7
+[INFO] (8/10) Page 8
+[INFO] (9/10) Page 9
+[INFO] (10/10) Page 10
+[INFO] [1;36m[4/4] Creating pages...[0m
+[INFO] (1/10) Page 1
+[INFO] (2/10) Page 2
+[INFO] (3/10) Page 3
+[INFO] (4/10) Page 4
+[INFO] (5/10) Page 5
+[INFO] (6/10) Page 6
+[INFO] (7/10) Page 7
+[INFO] (8/10) Page 8
+[INFO] (9/10) Page 9
+[INFO] (10/10) Page 10
+[INFO] Terminated in 3.10s.

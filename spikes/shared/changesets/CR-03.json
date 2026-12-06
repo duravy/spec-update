@@ -1,0 +1,62 @@
+{
+  "request_id": "CR-03",
+  "base": "HPB-OPS-SPEC-014_v3.2",
+  "notes": "",
+  "ops": [
+    {
+      "op_id": "cr03-1",
+      "source_span": "instant payment fee of 50 cents per transaction ... right after the domestic wire fee",
+      "selector": {
+        "heading_path": [
+          "Fees"
+        ],
+        "kind": "ROW",
+        "quote": "",
+        "prefix": "",
+        "suffix": "",
+        "table": {
+          "caption": "Fee schedule",
+          "row_key": "Domestic wire fee",
+          "col_header": null,
+          "nested": null
+        }
+      },
+      "operation": {
+        "type": "InsertRow",
+        "position": "after",
+        "cells": [
+          "Instant payment fee",
+          "USD 0.50",
+          "Per transaction"
+        ]
+      }
+    },
+    {
+      "op_id": "cr03-2",
+      "source_span": "define \"Instant Payment\" in the glossary ... Keep the glossary in alphabetical order.",
+      "selector": {
+        "heading_path": [
+          "Glossary"
+        ],
+        "kind": "ROW",
+        "quote": "",
+        "prefix": "",
+        "suffix": "",
+        "table": {
+          "caption": "Defined terms",
+          "row_key": "Recall",
+          "col_header": null,
+          "nested": null
+        }
+      },
+      "operation": {
+        "type": "InsertRow",
+        "position": "before",
+        "cells": [
+          "Instant Payment",
+          "A credit transfer settled within seconds, available 24x7."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+ "request_id": "CR-02-xref",
+ "derived_from": "CR-02",
+ "base": "tracked candidate",
+ "notes": "Derived by impact.derive_xref_ops; needs SME approval (D7). Auto-approved in this spike.",
+ "renumbering": {
+  "4.3": "4.4",
+  "4.4": "4.5"
+ },
+ "ops": [
+  {
+   "op_id": "cr-02-x1",
+   "selector": {
+    "heading_path": [
+     "Monitoring and Screening",
+     "Escalation"
+    ],
+    "kind": "PARAGRAPH",
+    "quote": "4.3",
+    "prefix": " limit exception (see Section ",
+    "suffix": ") are escalated immediately.",
+    "table": null
+   },
+   "operation": {
+    "type": "ReplaceText",
+    "new_text": "4.4"
+   },
+   "source_span": "derived: heading 4.3 is now 4.4"
+  },
+  {
+   "op_id": "cr-02-x2",
+   "selector": {
+    "heading_path": [
+     "Glossary"
+    ],
+    "kind": "CELL",
+    "quote": "4.4",
+    "prefix": "e-day processing. See Section ",
+    "suffix": ".",
+    "table": {
+     "caption": "Defined terms",
+     "row_key": "Cut-off Time",
+     "col_header": "Definition",
+     "nested": null
+    }
+   },
+   "operation": {
+    "type": "ReplaceText",
+    "new_text": "4.5"
+   },
+   "source_span": "derived: heading 4.4 is now 4.5"
+  }
+ ]
+}

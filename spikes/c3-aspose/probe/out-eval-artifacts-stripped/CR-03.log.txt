@@ -1,0 +1,10 @@
+resolve cr03-1: Exact row
+resolve cr03-2: Exact row
+renumbering: {}
+verify revision_authors: ['Spec Engine']
+verify I2_reject_all_equals_base: True
+verify I2_diff: []
+verify I3_untouched_paragraphs_changed: []
+verify I7_new_dangling_refs: []
+finalize: OK
+wall 1.0s

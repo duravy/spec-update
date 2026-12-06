@@ -1,0 +1,7 @@
+Change Request: CR-04
+Document: HPB-OPS-SPEC-014 v3.2
+Requested by: Compliance (regulatory finding RF-2026-07)
+
+Following regulator feedback, high-risk customers must now have their KYC refreshed every 6 months
+instead of every 12 months. Please update this everywhere it is stated in the spec. Medium- and
+low-risk review cycles do not change.

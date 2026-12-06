@@ -1,0 +1,6 @@
+Change Request: CR-05
+Document: HPB-OPS-SPEC-014 v3.2
+Requested by: Payments Operations
+
+Cheque imaging is being decommissioned on 31 March 2027. Remove the Cheque Imaging section and the
+cheque image retrieval fee. Fix anything that refers to the removed section.

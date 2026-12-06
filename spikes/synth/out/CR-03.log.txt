@@ -1,0 +1,16 @@
+CR-03
+resolve: all ops Exact
+  cr03-1: Exact -> ROW Domestic wire fee
+  cr03-2: Exact -> ROW Recall
+impact: 0 derived literal-xref op(s)
+verify:
+  I1 other parts changed: none
+  I1 paragraphs/rows (by paraId): 0 touched, 0 untouched-but-changed
+  I2 reject-all == base (normalised XML): True
+  I3 unexpected changes: none
+  I7 dangling refs (accepted view): none
+  impacted field xrefs: none
+finalize:
+pdf:
+  round 1: 0 TOC page number(s) changed
+status: OK  (2.78s)

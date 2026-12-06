@@ -1,0 +1,27 @@
+CR-02
+resolve: all ops Exact
+  cr02-1: Exact -> HEADING 56E1D772
+  cr02-2: Exact -> ROW Cheque
+  cr02-3: Exact -> ROW 3.2
+impact: 2 derived literal-xref op(s)
+  CR-02-xref-1: '4.3' -> '4.4' (prefix ' limit exception (see Section ')
+  CR-02-xref-2: '4.4' -> '4.5' (prefix 'e-day processing. See Section ')
+  derived ops auto-approved for the spike (production: SME approves)
+verify:
+  I1 other parts changed: none
+  I1 paragraphs/rows (by paraId): 3 touched, 0 untouched-but-changed
+  I2 reject-all == base (normalised XML): True
+  I3 unexpected changes: none
+  I7 dangling refs (accepted view): none
+  impacted field xrefs: ['REF _Ref_s4_3: 4.3 -> 4.4 (updated by finalize)', 'REF _Ref_s4_4: 4.4 -> 4.5 (updated by finalize)']
+finalize:
+  REF _Ref_s4_3 -> '4.4'
+  REF _Ref_s4_4 -> '4.5'
+  TOC + 4.3 Real-Time Payments
+  TOC 1.1 -> 4.3 (Real-Time Payments)
+  TOC 4.3 -> 4.4 (Limit Exceptions)
+  TOC 4.4 -> 4.5 (Cut-off Times)
+pdf:
+  round 1: 2 TOC page number(s) changed ['PAGEREF _Toc807746185 -> 5', 'PAGEREF _Toc247408542 -> 6']
+  round 2: 0 TOC page number(s) changed
+status: OK  (5.13s)
