@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spec engine build plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineering build plan, calm and exact, every decision and owner kept.
+   IDEA: an architect's monograph sheet: the dependency drawing is the plate, the text is the specification.
+   PICTURE: the PR dependency graph in five lanes; review-gated PRs in safety yellow.
+   COLOUR and TYPE: white, black, concrete planes, safety yellow on gated nodes only; Hanken Grotesk.
+   LAYOUT: modest title top-left, the plate full width, then one text column with a row of section links. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ecebe6);--mute:light-dark(#55554f,#a9a8a0);
+--plane:light-dark(#d8d8d4,#2b2b29);--plane2:light-dark(#ececea,#232322);--rule:light-dark(#c4c4bf,#3a3a37);--yel:#ffe600;--code:light-dark(#f4f4f2,#222221)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+header.band{padding-bottom:20px}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 14px;font-weight:700;text-wrap:balance;max-width:20ch}
+.lede{max-width:66ch;margin:0;color:var(--ink);font-size:18px}
+.meta{color:var(--mute);font-size:14px;margin-top:10px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 34px;margin:26px 0 0;padding:0;list-style:none}
+.facts b{display:block;font-size:30px;line-height:1.1}.facts span{color:var(--mute);font-size:14px}
+.plate{background:var(--plane2);padding:22px max(5vw,16px) 18px}
+.plate figure{margin:0 auto;max-width:1240px}
+.plate .scroll{overflow-x:auto}
+.plate svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink);font-family:"Hanken Grotesk",sans-serif}
+.lane0{fill:var(--plane2)}.lane1{fill:var(--plane)}
+.lanelabel{font-size:13px;font-weight:700;fill:currentColor;dominant-baseline:middle}
+.edge{fill:none;stroke:currentColor;stroke-width:1.1;opacity:.55}
+.node{fill:var(--bg);stroke:currentColor;stroke-width:1.2}.node.gated{fill:var(--yel);stroke:#111}
+.nodelabel{font-size:13px;font-weight:700;text-anchor:middle;fill:currentColor}
+.gated+.nodelabel{fill:#111}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:90ch}
+.key{display:inline-block;width:14px;height:11px;background:var(--yel);border:1px solid #111;vertical-align:-1px;margin-right:6px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border:1px solid var(--rule);border-radius:3px;min-height:40px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--plane);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+main{padding:8px max(5vw,16px) 80px}
+article{max-width:880px}
+h2{font-size:28px;line-height:1.15;margin:56px 0 12px;padding-top:14px;border-top:2px solid var(--ink)}
+h3{font-size:19px;margin:34px 0 8px}
+p,li{max-width:72ch}
+a{color:inherit}
+hr{border:0;border-top:1px solid var(--rule);margin:48px 0}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;background:var(--code);padding:1px 4px;border-radius:2px;overflow-wrap:anywhere}
+.code{position:relative;margin:16px 0}
+pre{overflow-x:auto;background:var(--code);padding:16px;border-left:3px solid var(--ink);font-size:13.5px;line-height:1.5;margin:0}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.copy{position:absolute;top:8px;right:8px;font:500 13px "Hanken Grotesk",sans-serif;min-height:32px;padding:4px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:3px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;vertical-align:top}
+li.task{list-style:none;margin-left:-22px;padding-left:26px;text-indent:-26px}
+.box{display:inline-block;width:14px;height:14px;border:1.5px solid var(--ink);border-radius:2px;margin-right:12px;vertical-align:-2px}
+strong{font-weight:700}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="band">
+<h1>Spec engine build plan: one contract PR, then three tracks in parallel</h1>
+<p class="lede">The open-source engine chosen by the arena (Python and lxml, 25/25 on the neutral scorer) becomes the product. PR-0 fixes every type that crosses a track boundary and checks in golden fixtures, so tracks A, B and C each build against files, never against each other's code.</p>
+<p class="meta">Plan v1, 2026-12-06. Source of truth: <code>docs/implementation-plan.md</code> in the repo (commit <code>cd683b8</code> is the base). Nothing is implemented yet.</p>
+<ul class="facts"><li><b>22</b><span>PRs, landing order below</span></li><li><b>3</b><span>independent tracks after week 1</span></li><li><b>25/25</b><span>scorer gate at integration</span></li><li><b>0.8&nbsp;s</b><span>perf ceiling per CR (baseline 0.40&nbsp;s)</span></li></ul>
+</header>
+<section class="plate"><figure><div class="scroll"><svg viewBox="0 0 1062 440" role="img" aria-label="PR dependency graph: PR-0 contracts, then foundation PRs F1 to F3, then tracks A, B and C in parallel, joining at INT-1."><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs><rect class="lane0" x="0" y="14" width="1062" height="80"/><text class="lanelabel" x="12" y="56.0">Shared</text><rect class="lane1" x="0" y="98" width="1062" height="80"/><text class="lanelabel" x="12" y="140.0">Track A</text><rect class="lane0" x="0" y="182" width="1062" height="80"/><text class="lanelabel" x="12" y="224.0">Track B</text><rect class="lane1" x="0" y="266" width="1062" height="80"/><text class="lanelabel" x="12" y="308.0">Track C</text><rect class="lane0" x="0" y="350" width="1062" height="80"/><text class="lanelabel" x="12" y="392.0">Integration</text><path class="edge" d="M206,37.0 C212.5,37.0 212.5,205.0 219,205.0" marker-end="url(#ah)"/><path class="edge" d="M206,37.0 C212.5,37.0 212.5,289.0 219,289.0" marker-end="url(#ah)"/><path class="edge" d="M310,205.0 C316.5,205.0 316.5,121.0 323,121.0" marker-end="url(#ah)"/><path class="edge" d="M414,121.0 C420.5,121.0 420.5,121.0 427,121.0" marker-end="url(#ah)"/><path class="edge" d="M414,121.0 C420.5,121.0 420.5,159.0 427,159.0" marker-end="url(#ah)"/><path class="edge" d="M414,121.0 C420.5,121.0 420.5,205.0 427,205.0" marker-end="url(#ah)"/><path class="edge" d="M414,121.0 C420.5,121.0 420.5,289.0 427,289.0" marker-end="url(#ah)"/><path class="edge" d="M414,121.0 C420.5,121.0 420.5,327.0 427,327.0" marker-end="url(#ah)"/><path class="edge" d="M414,121.0 C472.5,121.0 472.5,289.0 531,289.0" marker-end="url(#ah)"/><path class="edge" d="M518,121.0 C524.5,121.0 524.5,121.0 531,121.0" marker-end="url(#ah)"/><path class="edge" d="M518,121.0 C576.5,121.0 576.5,121.0 635,121.0" marker-end="url(#ah)"/><path class="edge" d="M518,159.0 C524.5,159.0 524.5,159.0 531,159.0" marker-end="url(#ah)"/><path class="edge" d="M622,159.0 C628.5,159.0 628.5,159.0 635,159.0" marker-end="url(#ah)"/><path class="edge" d="M518,121.0 C576.5,121.0 576.5,159.0 635,159.0" marker-end="url(#ah)"/><path class="edge" d="M518,205.0 C524.5,205.0 524.5,205.0 531,205.0" marker-end="url(#ah)"/><path class="edge" d="M518,205.0 C524.5,205.0 524.5,243.0 531,243.0" marker-end="url(#ah)"/><path class="edge" d="M622,205.0 C628.5,205.0 628.5,205.0 635,205.0" marker-end="url(#ah)"/><path class="edge" d="M622,243.0 C628.5,243.0 628.5,205.0 635,205.0" marker-end="url(#ah)"/><path class="edge" d="M310,289.0 C316.5,289.0 316.5,327.0 323,327.0" marker-end="url(#ah)"/><path class="edge" d="M622,289.0 C628.5,289.0 628.5,289.0 635,289.0" marker-end="url(#ah)"/><path class="edge" d="M518,121.0 C628.5,121.0 628.5,373.0 739,373.0" marker-end="url(#ah)"/><path class="edge" d="M622,243.0 C680.5,243.0 680.5,373.0 739,373.0" marker-end="url(#ah)"/><path class="edge" d="M518,289.0 C628.5,289.0 628.5,373.0 739,373.0" marker-end="url(#ah)"/><path class="edge" d="M518,327.0 C628.5,327.0 628.5,373.0 739,373.0" marker-end="url(#ah)"/><path class="edge" d="M622,289.0 C680.5,289.0 680.5,373.0 739,373.0" marker-end="url(#ah)"/><path class="edge" d="M726,289.0 C732.5,289.0 732.5,373.0 739,373.0" marker-end="url(#ah)"/><path class="edge" d="M830,373.0 C836.5,373.0 836.5,373.0 843,373.0" marker-end="url(#ah)"/><path class="edge" d="M830,373.0 C888.5,373.0 888.5,373.0 947,373.0" marker-end="url(#ah)"/><rect class="node gated" x="118" y="22" width="88" height="30" rx="3"/><text class="nodelabel" x="162.0" y="41.0">PR-0</text><rect class="node" x="326" y="106" width="88" height="30" rx="3"/><text class="nodelabel" x="370.0" y="125.0">F2</text><rect class="node" x="430" y="106" width="88" height="30" rx="3"/><text class="nodelabel" x="474.0" y="125.0">A1</text><rect class="node" x="430" y="144" width="88" height="30" rx="3"/><text class="nodelabel" x="474.0" y="163.0">A4</text><rect class="node" x="534" y="106" width="88" height="30" rx="3"/><text class="nodelabel" x="578.0" y="125.0">A2</text><rect class="node" x="638" y="106" width="88" height="30" rx="3"/><text class="nodelabel" x="682.0" y="125.0">A3</text><rect class="node gated" x="534" y="144" width="88" height="30" rx="3"/><text class="nodelabel" x="578.0" y="163.0">A5</text><rect class="node" x="638" y="144" width="88" height="30" rx="3"/><text class="nodelabel" x="682.0" y="163.0">A6</text><rect class="node" x="222" y="190" width="88" height="30" rx="3"/><text class="nodelabel" x="266.0" y="209.0">F1</text><rect class="node gated" x="430" y="190" width="88" height="30" rx="3"/><text class="nodelabel" x="474.0" y="209.0">B1</text><rect class="node gated" x="534" y="190" width="88" height="30" rx="3"/><text class="nodelabel" x="578.0" y="209.0">B2</text><rect class="node gated" x="534" y="228" width="88" height="30" rx="3"/><text class="nodelabel" x="578.0" y="247.0">B3</text><rect class="node" x="638" y="190" width="88" height="30" rx="3"/><text class="nodelabel" x="682.0" y="209.0">B4</text><rect class="node" x="222" y="274" width="88" height="30" rx="3"/><text class="nodelabel" x="266.0" y="293.0">F3</text><rect class="node" x="430" y="274" width="88" height="30" rx="3"/><text class="nodelabel" x="474.0" y="293.0">C1</text><rect class="node" x="430" y="312" width="88" height="30" rx="3"/><text class="nodelabel" x="474.0" y="331.0">C2</text><rect class="node gated" x="534" y="274" width="88" height="30" rx="3"/><text class="nodelabel" x="578.0" y="293.0">C3</text><rect class="node" x="638" y="274" width="88" height="30" rx="3"/><text class="nodelabel" x="682.0" y="293.0">C4</text><rect class="node gated" x="326" y="312" width="88" height="30" rx="3"/><text class="nodelabel" x="370.0" y="331.0">C5</text><rect class="node gated" x="742" y="358" width="88" height="30" rx="3"/><text class="nodelabel" x="786.0" y="377.0">INT-1</text><rect class="node" x="846" y="358" width="88" height="30" rx="3"/><text class="nodelabel" x="890.0" y="377.0">INT-2</text><rect class="node gated" x="950" y="358" width="88" height="30" rx="3"/><text class="nodelabel" x="994.0" y="377.0">INT-3</text></svg></div>
+<figcaption><span class="key"></span>Yellow PRs wait for a human gate: an SME opening the tracked file in Word, an SME certifying a migration, or the operator reviewing the LLM prompt. Arrows point from a dependency to the PR that needs it. C1 and C3 also need F3.</figcaption></figure></section>
+<nav class="scroll" aria-label="Sections"><a href="#what-changes">What changes</a><a href="#done-means">Done means</a><a href="#landing-order-and-dependency-graph">Landing order and dependency graph</a><a href="#who-may-touch-which-files">Who may touch which files</a><a href="#how-each-pr-is-verified">How each PR is verified</a><a href="#pr-0-shared-contracts">PR-0</a><a href="#foundation-week-1-after-pr-0">Foundation (week 1, after PR-0)</a><a href="#track-a-interpret-and-resolve">Track A</a><a href="#track-b-apply-and-revisions">Track B</a><a href="#track-c-verify-finalize-and-migration">Track C</a><a href="#integration">Integration</a><a href="#not-in-this-plan">Not in this plan</a><a href="#what-stays-unproven-until-int-3">What stays unproven until INT-3</a></nav>
+<main><article><p>Status: PLAN v1 (2026-12-06). Nothing here is implemented yet. Work starts when the team lead says go.
+Inputs: <code>docs/architecture.md</code> (v0.3), <code>spikes/SYNTHESIS.md</code>, and the base engine <code>spikes/synth/</code> at commit <code>cd683b8</code>.</p>
+<h2 id="what-changes">What changes</h2>
+<p>The spike engine in <code>spikes/synth/</code> becomes the product package <code>src/specamend/</code>.
+Three people build it at the same time, in three tracks. They share one set of contracts, which lands first.</p>
+<ul>
+<li><strong>Track A: interpret and resolve.</strong> Turn a change request into a validated ChangeSet, then anchor every op to the document.</li>
+<li><strong>Track B: apply and revisions.</strong> Write each resolved op into the DOCX as a tracked change. Nothing outside the edit changes.</li>
+<li><strong>Track C: verify, finalize and migration.</strong> Prove the tracked file is correct. Produce the clean DOCX and PDF. Migrate legacy PDFs.</li>
+</ul>
+<p>The tracks meet only at the contract types and at files on disk. Each stage reads one artifact and writes the next one:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code>request.txt ─A─► changeset.json ─A─► resolved.json ─B─► tracked.docx ─C─► report.json ─C─► clean.docx + clean.pdf
+</code></pre></div>
+<p>Because every artifact is a file, each track tests against checked-in fixture files.
+No track waits for another track's code.</p>
+<h2 id="done-means">Done means</h2>
+<ul>
+<li><code>python tools/check.py</code> passes. It runs the unit tests, the schema check, the graft mutation tests, and the neutral scorer.</li>
+<li>The scorer <code>tests/score/score.py</code> reports 25/25 PASS on the five synthetic CRs. Only <code>word/document.xml</code> changes.</li>
+<li>CR-05 without op <code>cr05-3</code> is BLOCKED at verify, with reason <code>DanglingRef _Ref_s5_2</code>.</li>
+<li>The same inputs produce byte-identical tracked and clean DOCX files (I6). The spike already does this. Measured on 2026-12-06: two runs gave identical <code>.docx</code> bytes. Only the log timings and the PDF timestamps differed.</li>
+</ul>
+<h2 id="landing-order-and-dependency-graph">Landing order and dependency graph</h2>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>PR</th>
+<th>Track</th>
+<th>Owner</th>
+<th>Depends on</th>
+<th>Review gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PR-0</strong> contracts</td>
+<td>all</td>
+<td>lead</td>
+<td>none</td>
+<td>all three approve</td>
+</tr>
+<tr>
+<td>F1 OOXML + revisions port</td>
+<td>B</td>
+<td>B</td>
+<td>PR-0</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>F2 ingest + numbering port</td>
+<td>A</td>
+<td>A</td>
+<td>PR-0, F1</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>F3 scorer as a library, <code>tools/check.py</code></td>
+<td>C</td>
+<td>C</td>
+<td>PR-0</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>A1 resolve port to NodeId anchors</td>
+<td>A</td>
+<td>A</td>
+<td>F2</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>A2 Fuzzy results and SME confirmations (D4)</td>
+<td>A</td>
+<td>A</td>
+<td>A1</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>A3 staleness: re-resolve on head (I5)</td>
+<td>A</td>
+<td>A</td>
+<td>A1</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>A4 DocOutline for the LLM</td>
+<td>A</td>
+<td>A</td>
+<td>F2</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>A5 interpret: Azure OpenAI structured output</td>
+<td>A</td>
+<td>A</td>
+<td>A4</td>
+<td><strong>operator</strong> (prompt and output)</td>
+</tr>
+<tr>
+<td>A6 interpret eval on the CR texts</td>
+<td>A</td>
+<td>A</td>
+<td>A5, A1</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>B1 ReplaceText, including cells and nested cells</td>
+<td>B</td>
+<td>B</td>
+<td>F2</td>
+<td><strong>SME opens it in Word</strong></td>
+</tr>
+<tr>
+<td>B2 InsertNode and DeleteNode, including sections</td>
+<td>B</td>
+<td>B</td>
+<td>B1</td>
+<td><strong>SME opens it in Word</strong></td>
+</tr>
+<tr>
+<td>B3 InsertRow and DeleteRow</td>
+<td>B</td>
+<td>B</td>
+<td>B1</td>
+<td><strong>SME opens it in Word</strong></td>
+</tr>
+<tr>
+<td>B4 real-document hardening</td>
+<td>B</td>
+<td>B</td>
+<td>B2, B3</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>C1 verify: I1, I2, I3, I7</td>
+<td>C</td>
+<td>C</td>
+<td>F2, F3</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>C2 impact: literal cross-reference ops (D7)</td>
+<td>C</td>
+<td>C</td>
+<td>F2</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>C3 finalize: accept-all, REF, SEQ and TOC</td>
+<td>C</td>
+<td>C</td>
+<td>F2, F3</td>
+<td><strong>SME opens it in Word</strong></td>
+</tr>
+<tr>
+<td>C4 PDF export and I8</td>
+<td>C</td>
+<td>C</td>
+<td>C3</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>C5 migrate: legacy PDF to DOCX</td>
+<td>C</td>
+<td>C</td>
+<td>F3</td>
+<td><strong>SME certifies</strong></td>
+</tr>
+<tr>
+<td>INT-1 pipeline and <code>specamend amend</code></td>
+<td>lead</td>
+<td>rotate</td>
+<td>A1, B3, C1, C2, C3, C4</td>
+<td>all three approve</td>
+</tr>
+<tr>
+<td>INT-2 retire the spike engine</td>
+<td>lead</td>
+<td>rotate</td>
+<td>INT-1</td>
+<td>1 reviewer</td>
+</tr>
+<tr>
+<td>INT-3 first redacted real spec</td>
+<td>all</td>
+<td>lead</td>
+<td>INT-1, plus a real spec from the business</td>
+<td>operator + SME</td>
+</tr>
+</tbody>
+</table></div>
+<p>The figure at the top of this page draws this graph.</p>
+<p>Week 1 is PR-0, then F1 to F3. After that the three tracks run in parallel.
+B2 and B3 are independent and can be open at the same time. A2, A3 and A4 can run at the same time too.</p>
+<h2 id="who-may-touch-which-files">Who may touch which files</h2>
+<p>A PR edits only the files its track owns. A change to anything under <code>contracts/</code> is its own PR, all three approve it, and it regenerates the golden fixtures in the same PR.</p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Owner</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PR-0 (lead)</td>
+<td><code>pyproject.toml</code>, <code>src/specamend/contracts/**</code>, <code>src/specamend/cli.py</code>, <code>schemas/changeset.schema.json</code>, <code>tests/fixtures/**</code>, <code>tests/contracts/**</code>, <code>tools/make_golden.py</code>, the deviations log in <code>docs/architecture.md</code></td>
+</tr>
+<tr>
+<td>Track A</td>
+<td><code>src/specamend/ingest.py</code>, <code>src/specamend/numbering.py</code> (F2), <code>src/specamend/resolve.py</code>, <code>src/specamend/outline.py</code>, <code>src/specamend/interpret/**</code>, <code>tests/foundation/test_ingest*.py</code>, <code>tests/resolve/**</code>, <code>tests/interpret/**</code></td>
+</tr>
+<tr>
+<td>Track B</td>
+<td><code>src/specamend/ooxml.py</code>, <code>src/specamend/revisions.py</code> (F1), <code>src/specamend/apply/**</code>, <code>tests/foundation/test_ooxml*.py</code>, <code>tests/foundation/test_revisions*.py</code>, <code>tests/apply/**</code></td>
+</tr>
+<tr>
+<td>Track C</td>
+<td><code>tests/score/**</code>, <code>tools/check.py</code> (F3), <code>src/specamend/verify.py</code>, <code>src/specamend/impact.py</code>, <code>src/specamend/finalize.py</code>, <code>src/specamend/export.py</code>, <code>src/specamend/migrate/**</code>, <code>tests/verify/**</code>, <code>tests/finalize/**</code>, <code>tests/migrate/**</code></td>
+</tr>
+<tr>
+<td>INT (lead, rotating)</td>
+<td><code>src/specamend/pipeline.py</code>, <code>tests/e2e/**</code>, removal of <code>spikes/synth/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>cli.py</code> loads each subcommand by module name, so the tracks add commands without editing it.
+For example, <code>specamend resolve</code> imports <code>specamend.resolve</code> and calls its <code>main()</code>.</p>
+<h2 id="how-each-pr-is-verified">How each PR is verified</h2>
+<p>A PR is verified only when all three boxes below are checked. Tests alone are not enough.</p>
+<ul>
+<li><strong>Unit:</strong> <code>python tools/check.py</code> passes. New tests assert behavior that a caller can observe: output files, <code>Blocked</code> reasons, and scorer results. They do not assert private helpers.</li>
+<li><strong>Live:</strong> run the stage's real subcommand on the synthetic spec in your own worktree (<code>git worktree add ../spec-update-&lt;pr&gt; &lt;branch&gt;</code>). The PR section names the scenario and the pass predicate. Paste the command and its output into the PR description.</li>
+<li><strong>Perf:</strong> the metric is the wall time of <code>amend()</code> plus <code>finalize()</code> without PDF export, on the synthetic spec. The probe is <code>python tools/check.py --perf</code>, the median of 3 runs per CR. The trunk baseline was measured on 2026-12-06 on the dev laptop with the spike engine: 0.40 s for CR-01, 0.41 s for CR-02 and 0.44 s for CR-05. <strong>A PR fails at more than 0.8 s for any CR.</strong> PDF export by LibreOffice took 3 to 6 s per CR, and the full run of 6 jobs took 19.2 s. <strong>Export fails at more than 10 s for any CR.</strong> Re-measure the trunk baseline on your own machine before you compare.</li>
+</ul>
+<p>PRs marked "SME opens it in Word" change what the SME sees. They wait for an SME to open the tracked file in Word and confirm that it opens without a repair prompt and that the redline reads correctly.</p>
+<hr />
+<h2 id="pr-0-shared-contracts">PR-0: shared contracts</h2>
+<p><strong>Owner:</strong> lead, with all three in the design review. <strong>Goal:</strong> fix every type that crosses a track boundary, so that A, B and C can build against fixtures from day one.</p>
+<h3>Two shapes considered</h3>
+<ol>
+<li><strong>Live object references (the spike's shape).</strong> <code>ResolvedOp</code> holds lxml elements from an in-memory <code>DocIndex</code>, and <code>apply</code> mutates that same tree.
+   - Resolve and apply must run in one process on one object.
+   - Track B cannot test without running Track A's code.
+   - A resolved set cannot be saved for audit or replay.</li>
+<li><strong>Serializable, NodeId-addressed artifacts (CHOSEN).</strong> <code>ResolvedChangeSet</code> is plain data: <code>VersionId</code>, then ops anchored by <code>NodeId</code> (D3) and a character span. <code>apply</code> indexes the base itself, looks up each <code>NodeId</code>, and refuses a version mismatch.
+   - Every stage boundary is a JSON or DOCX file, so each track tests against golden fixtures.
+   - Every artifact can be stored and replayed (architecture "Why B").
+   - I4 is enforced by construction, and I6 can be checked by comparing bytes.
+   - <strong>Cost:</strong> NodeIds must be deterministic. F2 owns that, with a test that indexing a file twice gives identical IDs, and a fallback for duplicate <code>w14:paraId</code> values.</li>
+</ol>
+<p>Each piece of state has one owner. The ChangeSet belongs to A, the bytes of <code>tracked.docx</code> to B, and the report and clean output to C.</p>
+<h3>Types (<code>src/specamend/contracts/</code>)</h3>
+<div class="code"><button class="copy" type="button">Copy</button><pre><code class="language-python"># ids.py
+VersionId = NewType(&quot;VersionId&quot;, str)   # sha256 of the .docx bytes
+NodeId    = NewType(&quot;NodeId&quot;, str)      # w14:paraId if unique in the version, else the XPath of the element (D3)
+RequestId = NewType(&quot;RequestId&quot;, str)
+OpId      = NewType(&quot;OpId&quot;, str)
+
+# changeset.py: pydantic v2 models. This is the ONLY parser of LLM output (boundary discipline).
+# JSON Schema exported to schemas/changeset.schema.json; Track A sends it as the structured-output schema.
+class NestedSelector(BaseModel):  row_key: str; col_header: str
+class TableSelector(BaseModel):   caption: str; row_key: str; col_header: str | None; nested: NestedSelector | None
+class Selector(BaseModel):
+    heading_path: tuple[str, ...]; kind: Literal[&quot;HEADING&quot;, &quot;PARAGRAPH&quot;, &quot;CELL&quot;, &quot;ROW&quot;]
+    quote: str; prefix: str; suffix: str; table: TableSelector | None
+    # model validator: CELL and ROW require table; HEADING and PARAGRAPH forbid it (graft G1, now a parse rule)
+class Block(BaseModel):           kind: Literal[&quot;HEADING&quot;, &quot;PARAGRAPH&quot;]; level: int | None; text: str
+class ReplaceText(BaseModel):     type: Literal[&quot;ReplaceText&quot;]; new_text: str
+class InsertNode(BaseModel):      type: Literal[&quot;InsertNode&quot;]; position: Literal[&quot;before&quot;, &quot;after&quot;, &quot;after_section&quot;]; content: tuple[Block, ...]
+class DeleteNode(BaseModel):      type: Literal[&quot;DeleteNode&quot;]; scope: Literal[&quot;node&quot;, &quot;section&quot;]
+class InsertRow(BaseModel):       type: Literal[&quot;InsertRow&quot;]; position: Literal[&quot;before&quot;, &quot;after&quot;]; cells: tuple[str, ...]
+class DeleteRow(BaseModel):       type: Literal[&quot;DeleteRow&quot;]
+Operation = Annotated[ReplaceText | InsertNode | DeleteNode | InsertRow | DeleteRow, Field(discriminator=&quot;type&quot;)]
+class EditOp(BaseModel):          op_id: OpId; source_span: str; selector: Selector; operation: Operation
+class ChangeSet(BaseModel):       request_id: RequestId; base: VersionId; notes: str = &quot;&quot;; ops: tuple[EditOp, ...]
+
+# anchors.py: what resolve hands to apply. Frozen dataclasses; JSON round-trip via to_json/from_json.
+@dataclass(frozen=True) class TextSpan:      node: NodeId; start: int; end: int          # ReplaceText (paragraph, heading, cell paragraph)
+@dataclass(frozen=True) class NodeAnchor:    node: NodeId                                # InsertNode before/after, DeleteNode scope=node
+@dataclass(frozen=True) class SectionAnchor: heading: NodeId; members: tuple[NodeId, ...] # after_section insert point; DeleteNode scope=section
+@dataclass(frozen=True) class RowAnchor:     row: NodeId                                 # InsertRow neighbor, DeleteRow
+Anchor = TextSpan | NodeAnchor | SectionAnchor | RowAnchor
+
+Confirmation = Literal[&quot;exact&quot;] | SmeId           # Fuzzy matches become ResolvedOps only with an SmeId (D4)
+
+@dataclass(frozen=True)
+class ResolvedOp:
+    op: EditOp
+    anchor: Anchor
+    touches: frozenset[NodeId]                       # everything the op may modify; used for overlap and I3
+    confirmed_by: Confirmation
+
+class ResolvedChangeSet:                             # built only by resolve.resolve_all (private constructor token)
+    request_id: RequestId; base: VersionId; ops: tuple[ResolvedOp, ...]
+    # constructor check: no two ops share a NodeId in `touches` (I4)
+
+# index.py: the read surface of DocIndex. Implemented by ingest in F2; resolve, apply and verify depend only on this.
+class NodeView(Protocol):
+    id: NodeId; kind: Literal[&quot;HEADING&quot;, &quot;PARAGRAPH&quot;, &quot;CAPTION&quot;, &quot;TOC&quot;]
+    heading_path: tuple[str, ...]; text: str; level: int | None; label: str | None   # label = displayed number, e.g. &quot;4.3&quot;
+class TableView(Protocol):
+    id: NodeId; caption: str | None; heading_path: tuple[str, ...]; header: tuple[str, ...]
+    rows: tuple[RowView, ...]; parent_cell: CellView | None
+class DocIndex(Protocol):
+    version: VersionId
+    def nodes(self) -&gt; Sequence[NodeView]: ...
+    def tables(self) -&gt; Sequence[TableView]: ...       # nested tables included
+    def node(self, id: NodeId) -&gt; NodeView: ...        # KeyError means a stale or foreign id
+    def bookmarks(self) -&gt; Mapping[str, NodeId]: ...
+    def refs(self) -&gt; Sequence[FieldRefView]: ...      # REF and PAGEREF fields with their target bookmark
+    def element(self, id: NodeId) -&gt; etree._Element: ...   # write side: only apply, verify and finalize may call it
+
+# result.py: no exception crosses a stage boundary. Each stage returns T | Blocked.
+class Stage(Enum): VALIDATE, RESOLVE, APPLY, VERIFY, FINALIZE, EXPORT
+ReasonCode = Literal[&quot;Malformed&quot;, &quot;NotFound&quot;, &quot;Ambiguous&quot;, &quot;Overlap&quot;, &quot;Unconfirmed&quot;, &quot;StaleBase&quot;,
+                     &quot;PendingRevision&quot;, &quot;PartsChanged&quot;, &quot;RejectAllMismatch&quot;, &quot;Locality&quot;, &quot;DanglingRef&quot;]
+@dataclass(frozen=True) class Reason:  code: ReasonCode; op_id: OpId | None; detail: str
+@dataclass(frozen=True) class Blocked: stage: Stage; reasons: tuple[Reason, ...]      # D8: one Blocked stops the whole set
+
+@dataclass(frozen=True)
+class VerifyReport:
+    other_parts_changed: tuple[str, ...]; untouched_changed: tuple[NodeId, ...]       # I1
+    reject_all_matches_base: bool; reject_all_diff: tuple[str, ...]                   # I2
+    unexpected_changes: tuple[NodeId, ...]                                            # I3
+    dangling_refs: tuple[str, ...]                                                    # I7, new ones only (G3)
+    impacted_field_xrefs: tuple[str, ...]                                             # for the SME; does not block
+    def blocked(self) -&gt; Blocked | None: ...
+
+@dataclass(frozen=True) class CleanOutput: docx: Path; pdf: Path; log: tuple[str, ...]
+@dataclass(frozen=True)
+class Amended:
+    request_id: RequestId; tracked: Path; report: VerifyReport
+    derived: ChangeSet | None; clean: CleanOutput | None; log: tuple[str, ...]
+AmendmentResult = Amended | Blocked
+</code></pre></div>
+<h3>Stage signatures (<code>contracts/stages.py</code>, as <code>Protocol</code>s; implemented by the tracks)</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Stage</th>
+<th>Signature</th>
+<th>Track</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ingest</td>
+<td><code>index(docx: Path) -&gt; DocIndex</code></td>
+<td>A (F2)</td>
+</tr>
+<tr>
+<td>interpret</td>
+<td><code>interpret(request: str, outline: DocOutline, base: VersionId) -&gt; ChangeSet \| Blocked</code></td>
+<td>A</td>
+</tr>
+<tr>
+<td>resolve</td>
+<td><code>resolve_all(cs: ChangeSet, idx: DocIndex, confirmations: Mapping[OpId, SmeId] = {}) -&gt; ResolvedChangeSet \| Blocked</code></td>
+<td>A</td>
+</tr>
+<tr>
+<td>apply</td>
+<td><code>apply(rcs: ResolvedChangeSet, base: Path, out: Path, author: str, date: str) -&gt; frozenset[NodeId] \| Blocked</code></td>
+<td>B</td>
+</tr>
+<tr>
+<td>accept / reject</td>
+<td><code>accept_all(docx: Path, out: Path)</code>, <code>reject_all(docx: Path, out: Path)</code></td>
+<td>B (F1)</td>
+</tr>
+<tr>
+<td>verify</td>
+<td><code>verify(base: Path, tracked: Path, touched: frozenset[NodeId]) -&gt; VerifyReport</code></td>
+<td>C</td>
+</tr>
+<tr>
+<td>impact</td>
+<td><code>derive_xref_ops(base: DocIndex, cand: DocIndex, request_id: RequestId) -&gt; ChangeSet</code></td>
+<td>C</td>
+</tr>
+<tr>
+<td>finalize</td>
+<td><code>finalize(tracked: Path, out: Path, preexisting: frozenset[str]) -&gt; Path \| Blocked</code></td>
+<td>C</td>
+</tr>
+<tr>
+<td>export</td>
+<td><code>to_pdf(clean: Path, out: Path) -&gt; CleanOutput</code></td>
+<td>C</td>
+</tr>
+<tr>
+<td>migrate</td>
+<td><code>pdf_to_docx(pdf: Path, out_dir: Path) -&gt; Path</code> (a separate tool, outside <code>amend()</code>)</td>
+<td>C</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Golden fixtures (<code>tests/fixtures/</code>)</h3>
+<p><code>tools/make_golden.py</code> generates them from the spike engine at <code>cd683b8</code>. The script and its output are both checked in.</p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Fixture</th>
+<th>Produced by</th>
+<th>Consumed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>base/HPB-OPS-SPEC-014_v3.2.docx</code></td>
+<td>copy of <code>samples/synthetic/base</code></td>
+<td>all</td>
+</tr>
+<tr>
+<td><code>changesets/CR-0N.json</code></td>
+<td>moved from <code>spikes/shared/changesets</code>, validated against the schema</td>
+<td>A1, B (as op content), INT</td>
+</tr>
+<tr>
+<td><code>resolved/CR-0N.resolved.json</code></td>
+<td>the spike's resolve, translated to NodeId anchors</td>
+<td><strong>B</strong> input, <strong>A1</strong> expected output</td>
+</tr>
+<tr>
+<td><code>index/nodes.json</code></td>
+<td>ingest: id, kind, heading_path, label and text per node</td>
+<td><strong>F2</strong> expected output</td>
+</tr>
+<tr>
+<td><code>tracked/CR-0N_tracked.docx</code>, <code>tracked/CR-0N.touched.json</code></td>
+<td>spike output</td>
+<td><strong>C</strong> input, <strong>B</strong> expected behavior</td>
+</tr>
+<tr>
+<td><code>derived/CR-02.derived.json</code></td>
+<td>spike impact</td>
+<td><strong>C2</strong> expected output</td>
+</tr>
+<tr>
+<td><code>changesets/CR-05_noref.json</code></td>
+<td>CR-05 without <code>cr05-3</code></td>
+<td>C1, INT</td>
+</tr>
+</tbody>
+</table></div>
+<h3>PR-0 checklist</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: nothing.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: listed under "Who may touch which files".</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: the contract modules, the exported JSON Schema, the fixtures, <code>make_golden.py</code>, a <code>cli.py</code> dispatcher, and <code>pyproject.toml</code> (Python 3.13; lxml, pydantic, pypdf; pytest as a dev dependency).</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Records in the architecture deviations log:</li>
+<li><code>InsertNode.position</code> gains <code>after_section</code>;</li>
+<li><code>DeleteNode</code> gains <code>scope</code>;</li>
+<li><code>NodeKind</code> gains <code>CAPTION</code> and <code>TOC</code>;</li>
+<li>stages return <code>Blocked</code> and do not raise.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>python -c "import specamend.contracts"</code> works, and the schema file exists.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>all five CR fixtures parse;</li>
+<li>each of 6 malformed mutants is rejected with <code>Malformed</code>: CELL without <code>table</code>, a non-string <code>quote</code>, an unknown op type, ROW with <code>nested</code>, a missing <code>op_id</code>, and <code>InsertNode</code> with empty content;</li>
+<li>every resolved fixture survives a <code>from_json</code> / <code>to_json</code> round trip unchanged;</li>
+<li>building a <code>ResolvedChangeSet</code> with overlapping <code>touches</code> raises.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: <code>python tools/make_golden.py --check</code> regenerates every fixture into a temporary folder and finds them byte-identical to the checked-in ones.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: n/a, no runtime path yet.</li>
+</ul>
+<hr />
+<h2 id="foundation-week-1-after-pr-0">Foundation (week 1, after PR-0)</h2>
+<h3>F1: port OOXML and revisions (Track B)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: PR-0.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/ooxml.py</code> and <code>src/specamend/revisions.py</code>, from <code>spikes/synth/engine/</code>, with their tests.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: the Package (zip and lxml, raw bytes kept for untouched parts), TextMap, Field, accept-all and reject-all as file-to-file functions.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>specamend accept &lt;tracked&gt; &lt;out&gt;</code> and <code>specamend reject &lt;tracked&gt; &lt;out&gt;</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>open and save without edits leaves every part byte-identical (I1 round trip);</li>
+<li>for each <code>tracked/CR-0N_tracked.docx</code>, reject-all gives the base body, compared by the scorer's own <code>reject_all</code>;</li>
+<li>accept-all gives no <code>w:ins</code>, <code>w:del</code>, <code>w:moveFrom</code> or <code>w:moveTo</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: run <code>specamend reject</code> on <code>CR-05_tracked.docx</code>. Pass: <code>tests/score/score.py</code> reports I2 PASS on the output.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: accept-all on CR-02 stays at or under 0.2 s.</li>
+</ul>
+<h3>F2: port ingest and numbering to the DocIndex protocol (Track A)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: PR-0, F1.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>ingest.py</code>, <code>numbering.py</code>, <code>tests/foundation/test_ingest*.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: <code>index(docx) -&gt; DocIndex</code>, with deterministic NodeIds and list-label evaluation. Captions are attributed above or below their table (G4), and a caption touching two tables counts as ambiguous.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>specamend index &lt;docx&gt;</code> prints <code>nodes.json</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>the output equals <code>fixtures/index/nodes.json</code>;</li>
+<li>indexing twice gives identical ids;</li>
+<li>a mutant with a duplicated <code>w14:paraId</code> falls back to XPath ids for both paragraphs;</li>
+<li>the caption-below mutant from <code>spikes/synth/test_grafts.py</code> (G4) still passes;</li>
+<li><strong>new:</strong> a caption between two tables gives <code>caption=None</code> on both. This is the case SYNTHESIS lists as untested.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: <code>specamend index</code> on the base spec. Pass: the level-1 labels are 1 to 7, then Appendix A to C (measured with the spike engine). The index has 291 nodes and 10 tables, and no duplicate ids.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: indexing the base spec takes 0.15 s or less.</li>
+</ul>
+<h3>F3: scorer as a library, and <code>tools/check.py</code> (Track C)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: PR-0.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>tests/score/**</code>, <code>tools/check.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds:</li>
+<li><code>spikes/shared/score.py</code> moves to <code>tests/score/score.py</code>, with modes <code>--tracked-only</code> (I2, tracked well-formedness, I1 parts) and <code>--clean-only</code> (DOCX text, PDF text, I7);</li>
+<li><code>check.py</code> runs pytest, the schema export check, the score gate once <code>pipeline.py</code> exists, and <code>--perf</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>python tools/check.py</code> prints one summary table.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit: the scorer passes its own calibration again:</li>
+<li>the SME expected files score all PASS;</li>
+<li>the untouched base fails with exactly the ANSWER_KEY diffs;</li>
+<li>the dangling-REF mutant fails I7;</li>
+<li>the <code>instrText</code> inside <code>w:del</code> mutant fails tracked well-formedness.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: <code>python tests/score/score.py spikes/synth/out</code> gives 25/25, the same as before the move.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: n/a, test tooling only.</li>
+</ul>
+<hr />
+<h2 id="track-a-interpret-and-resolve">Track A: interpret and resolve</h2>
+<p><strong>Track goal:</strong> a free-text change request becomes a <code>ResolvedChangeSet</code> or a <code>Blocked</code> with reasons. The track never guesses (D2, D4).</p>
+<h3>A1: port resolve to NodeId anchors</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: F2.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/resolve.py</code>, <code>tests/resolve/**</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: <code>resolve_all</code> over the DocIndex protocol:</li>
+<li>selector matching by heading path, quote with prefix and suffix, table caption with row key and column header, and nested tables;</li>
+<li>the overlap check through <code>touches</code>;</li>
+<li><code>NotFound</code> and <code>Ambiguous</code> reasons;</li>
+<li>fuzz 0.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>specamend resolve &lt;changeset.json&gt; &lt;docx&gt;</code> writes <code>resolved.json</code> or prints the <code>Blocked</code> reasons.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>all five outputs equal <code>fixtures/resolved/CR-0N.resolved.json</code>;</li>
+<li>a quote that appears twice gives <code>Ambiguous</code>;</li>
+<li>a renamed caption gives <code>NotFound</code>;</li>
+<li>two ops on one cell give <code>Overlap</code>;</li>
+<li>a mutated heading path gives <code>NotFound</code> with the nearest candidates listed.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: resolve CR-01 to CR-05 on the base spec. Pass: every op resolves, and the files diff clean against the fixtures.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: resolve on CR-02 takes 0.05 s or less.</li>
+</ul>
+<h3>A2: Fuzzy results and SME confirmations (D4)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: A1.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>resolve.py</code>, <code>tests/resolve/test_fuzzy.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds:</li>
+<li>whitespace, quote-character and case-normalised matching that returns <code>Fuzzy(score)</code> and never resolves on its own;</li>
+<li>a <code>confirmations</code> map that turns a Fuzzy match into a <code>ResolvedOp</code> with <code>confirmed_by=SmeId</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: an unconfirmed Fuzzy match gives <code>Blocked(RESOLVE, Unconfirmed)</code> with the candidate text.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>a curly-quote mutant of CR-04 gives <code>Unconfirmed</code>;</li>
+<li>the same mutant with a confirmation resolves to the same anchor as the fixture;</li>
+<li>an Exact match never shows up as Fuzzy.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: run the mutant through <code>specamend resolve --confirm cr04-1=sme1</code>. Pass: <code>resolved.json</code> equals the CR-04 fixture.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: resolve on CR-04 takes 0.05 s or less.</li>
+</ul>
+<h3>A3: staleness (I5)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: A1.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>resolve.py</code>, <code>tests/resolve/test_stale.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: when <code>ChangeSet.base</code> is not the head <code>VersionId</code>, re-resolve against the head. If the anchors moved, return <code>Blocked(RESOLVE, StaleBase)</code> with the old and new anchors. Never apply against the wrong version.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>CR-04 written against the base, run on the CR-02 tracked-then-accepted output, re-resolves (its targets are unaffected);</li>
+<li>CR-05 run on the CR-02 output blocks with <code>StaleBase</code>, because section numbers moved.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: the two scenarios above, through the CLI.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: no extra cost when the versions match. Measure it.</li>
+</ul>
+<h3>A4: DocOutline for the LLM</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: F2.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/outline.py</code>, <code>tests/interpret/test_outline.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds:</li>
+<li><code>outline(idx) -&gt; DocOutline</code>: the heading tree with labels, table captions and headers, and row keys;</li>
+<li><code>read_section(idx, heading_path) -&gt; str</code>, a read-only retrieval tool. It has no write access.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>specamend outline &lt;docx&gt;</code> prints the outline and its token count.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>every <code>heading_path</code>, caption and row key used by the five CR fixtures appears in the outline;</li>
+<li>the outline of the base spec is under 4,000 tokens.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: print the outline of the base spec, and paste it into the PR.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: 0.05 s or less.</li>
+</ul>
+<h3>A5: interpret with Azure OpenAI structured output (operator review)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: A4.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/interpret/**</code>, <code>tests/interpret/**</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds:</li>
+<li>the prompt;</li>
+<li>a call to the bank tenant's Azure OpenAI GPT deployment (architecture Q4), with <code>schemas/changeset.schema.json</code> as the strict response schema;</li>
+<li>parsing through <code>ChangeSet.model_validate</code> only;</li>
+<li>a cache keyed by <code>(request_id, base)</code> (I6);</li>
+<li><code>Blocked(VALIDATE, Malformed)</code> when the output doesn't parse.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>specamend interpret samples/synthetic/change-requests/CR-02.txt &lt;docx&gt;</code> writes <code>changeset.json</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>with a recorded LLM response (no network), the cache hits on a second call;</li>
+<li>a malformed recorded response gives <code>Malformed</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: needs the deployment endpoint and a key in the environment. <strong>This is the operator's action.</strong> Scenario: interpret CR-01 to CR-05. Pass: every output parses.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: report the LLM latency and token counts. They don't fail the PR, but record them as the baseline.</li>
+</ul>
+<h3>A6: interpret eval</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: A5, A1.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>tests/interpret/eval_interpret.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: an eval that runs interpret and then resolve on each CR text. It compares the result with the resolved fixture <strong>by anchor and operation</strong>, not by selector wording, because two selectors can resolve to the same place.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit: the comparison logic is tested on hand-made equal and unequal pairs.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: run the eval 3 times on CR-01 to CR-05. Pass:</li>
+<li>at least 14 of 15 runs give anchors equal to the fixture;</li>
+<li>any miss gives <code>Blocked</code> and never a different anchor.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: n/a; the evaluation reports cost per run.</li>
+</ul>
+<hr />
+<h2 id="track-b-apply-and-revisions">Track B: apply and revisions</h2>
+<p><strong>Track goal:</strong> a <code>ResolvedChangeSet</code> becomes a tracked DOCX by author "Spec Engine". The input is always <code>fixtures/resolved/*.json</code>, so this track never needs Track A's code.</p>
+<p>The gate for every B PR:
+- <code>score.py --tracked-only</code> passes: I2 reject-all equals the base, the tracked file is well formed, and only <code>word/document.xml</code> changed;
+- the accept-all text equals the accept-all text of <code>fixtures/tracked/CR-0N_tracked.docx</code>.</p>
+<h3>B1: ReplaceText, including cells and nested cells (SME opens it in Word)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: F2.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/apply/__init__.py</code>, <code>apply/text.py</code>, <code>tests/apply/test_replace.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: tracked <code>w:del</code> and <code>w:ins</code> within runs:</li>
+<li>run splitting at offsets;</li>
+<li>a span that crosses a field result becomes <code>w:delInstrText</code> and is never left as <code>w:instrText</code>;</li>
+<li>formatting of the replaced run is kept.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>specamend apply fixtures/resolved/CR-04.resolved.json &lt;base&gt; out.docx</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>CR-01 and CR-04 pass the B gate;</li>
+<li>for a span across a REF field, <code>score.py</code> tracked well-formedness passes;</li>
+<li>a split-run mutant (the same text in three runs with different rsids) gives the same accept-all text.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: an SME opens the CR-04 tracked file in Word. Pass:</li>
+<li>no repair prompt;</li>
+<li>three redlines visible, including one in the nested limits table.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: apply on CR-04 takes 0.1 s or less.</li>
+</ul>
+<h3>B2: InsertNode and DeleteNode, including sections (SME opens it in Word)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: B1.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>apply/blocks.py</code>, <code>tests/apply/test_blocks.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds:</li>
+<li>inserted headings and paragraphs, with styles taken from a sibling template, new unique <code>w14:paraId</code> values, and a tracked paragraph mark;</li>
+<li>section delete, with the paragraph-mark <code>w:del</code> as the first child of <code>rPr</code>;</li>
+<li>the pending-insertion guard (G2): <code>Blocked(APPLY, PendingRevision)</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>CR-02's op cr02-1 and CR-05's op cr05-1 pass the B gate;</li>
+<li>the G2 mutant blocks;</li>
+<li>new paragraphs get <code>paraId</code> values that are unique across the package.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: an SME opens the CR-02 and CR-05 tracked files in Word. Pass: the inserted section shows as one insertion, and the deleted section as one deletion.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: apply on CR-02 takes 0.1 s or less.</li>
+</ul>
+<h3>B3: InsertRow and DeleteRow (SME opens it in Word)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: B1. It can be open at the same time as B2.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>apply/rows.py</code>, <code>tests/apply/test_rows.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds:</li>
+<li>tracked rows through <code>trPr/w:ins</code> and <code>trPr/w:del</code>;</li>
+<li>cell properties copied from the neighbor row;</li>
+<li><code>before</code> and <code>after</code> positions.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit: CR-02's ops cr02-2 and cr02-3, CR-03, and CR-05's op cr05-2 pass the B gate.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: an SME opens the CR-03 tracked file in Word. Pass: two inserted rows show as tracked, and <em>Reject All</em> restores the table.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: apply on CR-03 takes 0.1 s or less.</li>
+</ul>
+<h3>B4: hardening for real documents</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: B2, B3.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>apply/**</code>, <code>tests/apply/test_realdoc_mutants.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: handling for the risks the spike notes list. Each case below either works or gives a precise <code>Blocked</code>; none may be silently wrong.</li>
+<li>a target inside a body-level content control (<code>w:sdt</code>);</li>
+<li>a target inside existing comment ranges;</li>
+<li>targets inside existing tracked changes by another author;</li>
+<li><code>w:smartTag</code> and <code>w:customXml</code> wrappers;</li>
+<li>hyperlink runs.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit: one mutant of the base per case, asserting the outcome.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: run all mutants through <code>specamend apply</code>, then open the ones that are not BLOCKED in Word. Pass: no repair prompt.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: no regression against B3.</li>
+</ul>
+<hr />
+<h2 id="track-c-verify-finalize-and-migration">Track C: verify, finalize and migration</h2>
+<p><strong>Track goal:</strong>
+- prove the tracked file is exactly the resolved change and nothing else;
+- deliver the clean DOCX and PDF;
+- migrate legacy PDFs once.</p>
+<p>The input is always <code>fixtures/tracked/*</code>, so this track never needs Track B's code.</p>
+<h3>C1: verify (I1, I2, I3, I7)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: F2, F3.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/verify.py</code>, <code>tests/verify/**</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: <code>verify(base, tracked, touched) -&gt; VerifyReport</code>:</li>
+<li>I1 part bytes and untouched body children;</li>
+<li>I2 normalised reject-all;</li>
+<li>I3 locality;</li>
+<li>I7 with only new dangling references blocking (G3).</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>specamend verify &lt;base&gt; &lt;tracked&gt; --touched touched.json</code> prints the report as JSON.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>all five fixtures verify clean;</li>
+<li><code>CR-05_noref</code> blocks with <code>DanglingRef _Ref_s5_2</code>;</li>
+<li>the G3 mutant (a pre-existing dangling REF) does not block CR-01;</li>
+<li>one byte changed in an untouched paragraph fails I1;</li>
+<li>an untracked edit fails I2.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: verify the five tracked fixtures and the noref case. Pass: 5 clean and 1 BLOCKED, with the reason above.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: verify on CR-02 takes 0.15 s or less.</li>
+</ul>
+<h3>C2: impact and literal cross-reference ops (D7)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: F2.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/impact.py</code>, <code>tests/verify/test_impact.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: <code>derive_xref_ops</code> returns a ChangeSet that the SME approves separately. It contains:</li>
+<li>the old-to-new numbering map;</li>
+<li><code>ReplaceText</code> ops for literal "see Section 4.3" text, skipping text the request itself inserted.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit:</li>
+<li>for CR-02, the output equals <code>fixtures/derived/CR-02.derived.json</code>;</li>
+<li>the derived ChangeSet validates against the PR-0 schema;</li>
+<li>CR-04, which renumbers nothing, derives no ops.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: <code>specamend impact &lt;base&gt; &lt;CR-02_tracked&gt;</code>. Pass: the list of proposed fixes matches the fixture.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: 0.05 s or less.</li>
+</ul>
+<h3>C3: finalize: accept-all, REF, SEQ and TOC (SME opens it in Word)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: F2, F3.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/finalize.py</code>, <code>tests/finalize/**</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds:</li>
+<li>accept-all, using <code>revisions</code> from F1;</li>
+<li>REF results from list labels;</li>
+<li>SEQ caption numbers;</li>
+<li>TOC entries;</li>
+<li>leaving pre-existing broken REFs as they are, with a log line;</li>
+<li>a <code>w:updateFields</code> / dirty-TOC option, so Word refreshes page numbers on open. This covers the open risk of TOC page drift.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>specamend finalize &lt;tracked&gt; clean.docx</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit: <code>score.py --clean-only</code> on the five clean outputs gives DOCX text PASS and I7 PASS.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: an SME opens the CR-02 clean file in Word and presses F9 on the TOC. Pass: no number changes, except page numbers if LibreOffice pagination drifts. Record any drift.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: finalize on CR-02 takes 0.15 s or less.</li>
+</ul>
+<h3>C4: PDF export and I8</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: C3.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/export.py</code>, <code>tests/finalize/test_export.py</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds:</li>
+<li>headless LibreOffice export with an isolated profile, and the <code>SOFFICE</code> path from the environment;</li>
+<li>TOC page numbers taken from the PDF outline through pypdf (G5, not the AGPL PyMuPDF), with up to 3 pagination rounds;</li>
+<li>an I8 check that the PDF text equals the clean DOCX text, independent of pages;</li>
+<li>a Dockerfile stage for the Azure container image.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit: <code>score.py</code> PDF-text checks PASS on all five. Report the known CR-02 noise from the repeated table header row; do not chase it.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: export all five inside the container image. Pass: 25/25 together with C3's clean files.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: export takes 10 s or less per CR. The baseline is 3 to 6 s.</li>
+</ul>
+<h3>C5: migrate legacy PDF to DOCX (SME certifies)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: F3.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/migrate/**</code>, <code>tests/migrate/**</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: the S3 recommendation, which is a separate tool outside <code>amend()</code>:</li>
+<li>a clean-up script for a Word PDF Reflow output: restore heading styles and numbering, rebuild REF fields from literal "Section N" text, and remove frame and text-box artifacts;</li>
+<li><code>specamend migrate-diff &lt;legacy.pdf&gt; &lt;migrated.docx&gt;</code>, a text diff the SME signs;</li>
+<li>a pdf2docx nested-table path behind a flag, <strong>disabled until the AGPL / PyMuPDF decision</strong>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit: on <code>samples/synthetic/base/*.pdf</code> converted by Word Reflow, <code>migrate-diff</code> reports 0 missing words, and the 8 cell checks from <code>spikes/s3-pdf2docx/score_conversion.py</code> pass.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: an SME runs Word Reflow on their own desktop, then the clean-up and the diff. Pass: the SME signs the diff. Then CR-04 applies to the migrated file with no <code>Blocked</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: n/a, this is a one-time tool.</li>
+</ul>
+<hr />
+<h2 id="integration">Integration</h2>
+<h3>INT-1: pipeline and <code>specamend amend</code></h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: A1, B3, C1, C2, C3, C4.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Files: <code>src/specamend/pipeline.py</code>, <code>tests/e2e/**</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: <code>amend(base, changeset) -&gt; AmendmentResult</code>, wiring resolve, apply, impact, the derived ops (held for SME approval with a flag to auto-approve in tests), verify, finalize and export. Every artifact is written to an out folder, in the layout the scorer reads.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Result you see: <code>specamend amend &lt;base&gt; &lt;changeset.json&gt; --out out/</code> writes the tracked, clean and PDF files, plus the log.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit: <code>tests/e2e/test_spike_parity.py</code> checks that each of the 5 CRs gives tracked and clean DOCX files byte-identical to the spike's output in <code>fixtures/</code>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Live: <code>python tools/check.py</code> gives 25/25 from the scorer. <code>CR-05_noref</code> gives <code>Blocked(VERIFY, DanglingRef)</code>. Two consecutive runs give byte-identical DOCX files (I6).</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Perf: <code>amend()</code> plus <code>finalize()</code> takes 0.8 s or less per CR, against the 0.40 s baseline.</li>
+</ul>
+<h3>INT-2: retire the spike engine</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: INT-1.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds:</li>
+<li>delete <code>spikes/synth/engine/</code> and point <code>make_golden.py</code> at <code>specamend</code>;</li>
+<li>regenerate the fixtures, which must be byte-identical;</li>
+<li>archive the C1, C2, C3 and S3 spikes as read-only history. No second engine stays alive.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Unit and live: <code>tools/check.py</code> passes, and <code>make_golden.py --check</code> is clean.</li>
+</ul>
+<h3>INT-3: first redacted real spec (operator and SME)</h3>
+<ul>
+<li class="task"><span class="box" aria-hidden="true"></span>Depends on: INT-1, and <strong>a redacted real spec with 3 to 5 real change requests and the SME's resulting documents (architecture Q8)</strong>.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Builds: the real spec as new fixtures; failures become tracked issues for the owning track.</li>
+<li class="task"><span class="box" aria-hidden="true"></span>Pass: every CR either scores PASS or blocks with a correct reason. No wrong edit is applied silently.</li>
+</ul>
+<hr />
+<h2 id="not-in-this-plan">Not in this plan</h2>
+<ul>
+<li><code>store</code>: immutable versions and the audit log. Its location (SharePoint or a file share) is still open in the architecture. It gets its own plan once that is decided.</li>
+<li>Hosting: the Azure tenant deployment, the Copilot Studio front end, and the compliance question on Copilot Studio orchestration (architecture Q4).</li>
+<li>Concurrent change requests on one document (Q3). Today they run one at a time per document.</li>
+</ul>
+<h2 id="what-stays-unproven-until-int-3">What stays unproven until INT-3</h2>
+<ul>
+<li>All evidence comes from one clean, 10-page synthetic spec made by Word. Long specs edited over years may still break the engine through:</li>
+<li><code>numbering.xml</code> <code>lvlOverride</code> variants;</li>
+<li>TOC switch variants;</li>
+<li>content controls;</li>
+<li>comments;</li>
+<li>years of rsid fragmentation.</li>
+<li>TOC page numbers come from LibreOffice's layout and can drift from Word's on long documents. C3's dirty-TOC option is a mitigation that has not been tested on a long spec.</li>
+<li>The quality of LLM interpretation on real change requests: A6 uses only five synthetic requests.</li>
+<li>A pdf2docx path on a server needs a legal decision on PyMuPDF (AGPL).</li>
+<li>Aspose as a numbering and TOC check at test time needs its 30-day temporary licence.</li>
+</ul></article></main>
+<script>{for(const b of document.querySelectorAll('.copy')){b.addEventListener('click',async()=>{const t=b.parentElement.querySelector('pre').innerText;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1600)})}}</script>
+</body></html>
